@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-# Copiar la solución completa
+# Copiar la solución y proyectos
 COPY *.sln ./
 COPY Core/Core.csproj Core/
 COPY Infrastructure/Infrastructure.csproj Infrastructure/
@@ -16,8 +16,11 @@ RUN dotnet restore
 # Copiar todo el código
 COPY . .
 
+# Construir solución
+RUN dotnet build -c Release
+
 # Ejecutar tests
-RUN dotnet test Tests/Tests.csproj --no-build --logger "trx;LogFileName=test_results.trx"
+RUN dotnet test Tests/Tests.csproj --logger "trx;LogFileName=test_results.trx"
 
 # Stage 2: publicar
 WORKDIR /src/API
