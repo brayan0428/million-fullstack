@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo
+    container_name: million-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./database:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+
+  million-backend:
+    build: 
+        context: ./MillionBack
+        dockerfile: Dockerfile
+    ports:
+      - "7090:8080"
+
+  million-frontend:
+    build: 
+        context: ./million-front
+        dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:7090/api
